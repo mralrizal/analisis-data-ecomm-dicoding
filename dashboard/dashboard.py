@@ -117,6 +117,17 @@ st.sidebar.caption(
 st.title("Dashboard Analisis E-Commerce")
 st.caption("Brazilian E-Commerce Public Dataset, order berstatus *delivered*.")
 
+with st.expander("📌 Pertanyaan bisnis (SMART)", expanded=False):
+    st.markdown(
+        """
+**Pertanyaan 1:** Bagaimana tren jumlah order dan revenue per bulan, serta kategori produk apa saja (10 teratas) yang menyumbang revenue terbesar sepanjang periode Januari 2017 hingga Agustus 2018?
+
+**Pertanyaan 2:** Berapa selisih rata-rata skor review antara order yang tiba tepat waktu dan yang terlambat pada periode Januari 2017 hingga Agustus 2018?
+
+*Rentang tanggal default pada sidebar sama dengan periode pada kedua pertanyaan.*
+        """
+    )
+
 total_orders = sales_f["order_id"].nunique()
 total_revenue = sales_f["price"].sum()
 aov = total_revenue / total_orders
@@ -139,7 +150,8 @@ tab1, tab2, tab3, tab4 = st.tabs(
 
 # ================================================================ TAB 1
 with tab1:
-    st.subheader("Bagaimana tren order dan revenue per bulan?")
+    period_text = f"{date_range[0]:%b %Y} - {date_range[1]:%b %Y}"
+    st.subheader(f"Bagaimana tren order dan revenue per bulan? ({period_text})")
 
     monthly = (
         sales_f.assign(month=sales_f["order_purchase_timestamp"].dt.to_period("M").dt.to_timestamp())
@@ -167,7 +179,7 @@ with tab1:
         f"({int(peak['total_orders']):,} order, revenue {rupiah_style(peak['revenue'])})."
     )
 
-    st.subheader(f"Kategori produk apa yang menyumbang revenue terbesar? (Top {top_n})")
+    st.subheader(f"Kategori produk apa yang menyumbang revenue terbesar? (Top {top_n}, {period_text})")
     category_rev = (
         sales_f.groupby("category")
         .agg(total_orders=("order_id", "nunique"), revenue=("price", "sum"))
@@ -280,7 +292,7 @@ with tab2:
 
 # ================================================================ TAB 3
 with tab3:
-    st.subheader("Seberapa besar keterlambatan pengiriman memengaruhi skor review?")
+    st.subheader("Berapa selisih rata-rata skor review order tepat waktu vs terlambat?")
     st.caption("Keterlambatan = tanggal tiba aktual lebih lambat dari tanggal estimasi. Filter tanggal berlaku, filter kategori tidak.")
 
     delay_period["delay_group"] = pd.cut(
@@ -293,17 +305,24 @@ with tab3:
     avg_on_time = delay_period.loc[~delay_period["is_late"], "review_score"].mean()
     avg_late = delay_period.loc[delay_period["is_late"], "review_score"].mean()
 
-    k1, k2, k3 = st.columns(3)
+    k1, k2, k3, k4 = st.columns(4)
     k1.metric("Rata-rata skor (tepat waktu)", f"{avg_on_time:.2f}")
-    k2.metric("Rata-rata skor (terlambat)", f"{avg_late:.2f}" if not np.isnan(avg_late) else "-",
-              delta=f"{avg_late - avg_on_time:.2f}" if not np.isnan(avg_late) else None)
-    k3.metric("Jumlah order dianalisis", f"{len(delay_period):,}")
+    k2.metric("Rata-rata skor (terlambat)", f"{avg_late:.2f}" if not np.isnan(avg_late) else "-")
+    k3.metric("Selisih skor", f"{avg_on_time - avg_late:.2f} poin" if not np.isnan(avg_late) else "-")
+    k4.metric("Jumlah order dianalisis", f"{len(delay_period):,}")
 
     group_summary = (
         delay_period.groupby("delay_group", observed=True)
         .agg(jumlah_order=("order_id", "count"), rata_rata_review=("review_score", "mean"))
         .reset_index()
     )
+
+    drops = group_summary.set_index("delay_group")["rata_rata_review"].diff().dropna()
+    if not drops.empty:
+        st.info(
+            f"Analisis pendukung: penurunan skor terbesar terjadi pada kelompok **{drops.idxmin()}** "
+            f"({drops.min():.2f} poin dibanding kelompok sebelumnya)."
+        )
 
     col_a, col_b = st.columns(2)
     fig_group = px.bar(group_summary, x="delay_group", y="rata_rata_review", color="rata_rata_review",
@@ -348,25 +367,28 @@ with tab3:
 # ================================================================ TAB 4
 with tab4:
     st.subheader("Kesimpulan")
-    st.caption("Kesimpulan berdasarkan seluruh periode analisis (Jan 2017 - Agu 2018) dan tidak berubah mengikuti filter.")
+    st.caption("Kesimpulan berdasarkan periode analisis Jan 2017 - Agu 2018 dan tidak berubah mengikuti filter.")
     st.markdown(
         """
-**Pertanyaan 1: Tren order, revenue, dan kategori terbesar**
-- Order dan revenue tumbuh pesat sepanjang 2017 dan memuncak pada **November 2017** (Black Friday) dengan 7.288 order dan revenue R$ 987,6 ribu. Sepanjang 2018 tren stabil di kisaran 6.000-7.000 order per bulan.
-- Sepuluh kategori teratas menyumbang **62,4%** revenue. Tiga teratas: `health_beauty`, `watches_gifts`, `bed_bath_table`.
-- Klaster *Bintang* (20 kategori) menyumbang 54,1% revenue dan klaster *Penggerak volume* (17 kategori) 39,5%. Hanya **18 dari 74 kategori** yang dibutuhkan untuk mencapai 80% revenue.
+**Pertanyaan 1: Tren order, revenue, dan 10 kategori teratas**
+- Order tumbuh dari 750 (Jan 2017) menjadi 4.478 (Okt 2017), lalu memuncak pada **November 2017** dengan **7.288 order** dan revenue **R$ 987.648** (Black Friday). Sepanjang 2018 tren stabil di kisaran 6.000-7.000 order per bulan.
+- Sepuluh kategori teratas menyumbang **62,5%** revenue. Lima teratas: `health_beauty`, `watches_gifts`, `bed_bath_table`, `sports_leisure`, `computers_accessories`.
+- Klaster *Bintang* (20 kategori) menyumbang 54,1% revenue dan *Penggerak volume* (17 kategori) 39,5%. Hanya **18 dari 74 kategori** yang dibutuhkan untuk mencapai 80% revenue.
+- **Keputusan:** promosi diprioritaskan menjelang dan saat **November**, pada kategori klaster *Bintang* dan *Penggerak volume*.
 
-**Pertanyaan 2: Pengaruh keterlambatan terhadap skor review**
-- Sebanyak **8,0%** order terlambat. Rata-rata skor review order terlambat **2,57**, jauh di bawah order tepat waktu (**4,29**).
-- Makin lama keterlambatan, makin besar porsi pelanggan tidak puas: 9,2% (tepat waktu) naik menjadi **78,4%** pada keterlambatan lebih dari 7 hari. Titik kritisnya ada pada keterlambatan lebih dari 3 hari.
+**Pertanyaan 2: Selisih rata-rata skor review order tepat waktu vs terlambat**
+- Order tepat waktu rata-rata mendapat skor **4,29**, order terlambat **2,57**, selisihnya **1,73 poin**. Sebanyak 8,0% order terlambat.
+- Rincian pendukung: skor turun menjadi 3,76 pada keterlambatan 1-3 hari (turun 0,53), lalu anjlok ke **2,32 pada keterlambatan 4-7 hari (turun 1,45 poin, penurunan terbesar)**, dan 1,73 pada lebih dari 7 hari.
+- Porsi pelanggan tidak puas naik dari 9,2% (tepat waktu) menjadi 78,4% pada keterlambatan lebih dari 7 hari.
+- **Keputusan:** ketepatan pengiriman layak menjadi prioritas perbaikan, dengan target awal keterlambatan **maksimal 3 hari** dari estimasi.
         """
     )
     st.subheader("Rekomendasi")
     st.markdown(
         """
-1. **Siapkan kapasitas logistik sebelum periode promo besar** (gudang, kurir mitra, estimasi pengiriman yang realistis).
-2. **Prioritaskan kategori revenue teratas dengan strategi berbeda per klaster:** jaga kualitas seller dan stok pada klaster *Bintang*, dan fokus promosi massal serta efisiensi logistik pada klaster *Penggerak volume*.
-3. **Bangun sistem peringatan dini keterlambatan.** Hubungi pelanggan secara proaktif (notifikasi, voucher) untuk order yang diperkirakan terlambat lebih dari 3 hari.
+1. **Siapkan kapasitas logistik dan stok sebelum November** (mulai Oktober): gudang, kurir mitra, dan estimasi pengiriman yang realistis.
+2. **Prioritaskan promosi pada klaster Bintang dan Penggerak volume.** Jaga kualitas seller dan stok pada klaster *Bintang*, dan fokus promosi massal serta efisiensi logistik pada klaster *Penggerak volume*.
+3. **Tetapkan batas toleransi keterlambatan 3 hari dan bangun peringatan dini.** Hubungi pelanggan secara proaktif (notifikasi, voucher) untuk order yang diperkirakan terlambat lebih dari 3 hari.
 4. **Lanjutkan analisis ke level seller dan wilayah** untuk menemukan sumber utama keterlambatan.
         """
     )

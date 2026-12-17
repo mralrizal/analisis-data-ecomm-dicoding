@@ -1,11 +1,23 @@
-# Analisis Data E-Commerce
+# Dashboard Proyek Analisis Data
 
-## Setup Environment
-```bash
+## Setup Environment - Anaconda
+```
+cd submission
+conda create --name main-ds python=3.12
+conda activate main-ds
 pip install -r requirements.txt
 ```
 
-## Run Dashboard
-```bash
-streamlit run dashboard/dashboard.py
+## Setup Environment - Shell/Terminal
+```
+cd submission
+pipenv install
+pipenv shell
+pip install -r requirements.txt
+```
+
+## Run Streamlit App
+```
+cd dashboard
+streamlit run dashboard.py
 ```
