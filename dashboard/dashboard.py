@@ -371,24 +371,24 @@ with tab4:
     st.markdown(
         """
 **Pertanyaan 1: Tren order, revenue, dan 10 kategori teratas**
-- Order tumbuh dari 750 (Jan 2017) menjadi 4.478 (Okt 2017), lalu memuncak pada **November 2017** dengan **7.288 order** dan revenue **R$ 987.648** (Black Friday). Sepanjang 2018 tren stabil di kisaran 6.000-7.000 order per bulan.
-- Sepuluh kategori teratas menyumbang **62,5%** revenue. Lima teratas: `health_beauty`, `watches_gifts`, `bed_bath_table`, `sports_leisure`, `computers_accessories`.
-- Klaster *Bintang* (20 kategori) menyumbang 54,1% revenue dan *Penggerak volume* (17 kategori) 39,5%. Hanya **18 dari 74 kategori** yang dibutuhkan untuk mencapai 80% revenue.
-- **Keputusan:** promosi diprioritaskan menjelang dan saat **November**, pada kategori klaster *Bintang* dan *Penggerak volume*.
+- Order tumbuh dari 750 (Januari 2017) menjadi 4.478 (Oktober 2017), lalu memuncak pada November 2017 dengan 7.288 order dan revenue R$ 987.648, bertepatan dengan Black Friday. Desember 2017 turun ke 5.513 order, kemudian sepanjang 2018 stabil di kisaran 6.000-7.000 order per bulan (revenue R$ 839 ribu - R$ 978 ribu), sehingga pertumbuhan mulai mendatar.
+- 10 kategori teratas menyumbang 62,5% dari total revenue R$ 13,18 juta. Lima teratas adalah `health_beauty` (9,3%), `watches_gifts` (8,8%), `bed_bath_table` (7,8%), `sports_leisure` (7,2%), dan `computers_accessories` (6,7%). `bed_bath_table` unggul dalam jumlah order, sedangkan `watches_gifts` unggul dalam nilai per item (rata-rata sekitar R$ 199).
+- Klaster *Bintang* (20 kategori) menyumbang 54,1% revenue dan klaster *Penggerak volume* (17 kategori) 39,5%, sedangkan *Niche premium* dan *Pasar kecil* hanya 6,4% gabungan. Hanya 18 dari 74 kategori (24,3%) yang dibutuhkan untuk mencapai 80% revenue.
+- Promosi perlu diprioritaskan menjelang dan saat November (puncak penjualan) dan difokuskan pada kategori klaster *Bintang* dan *Penggerak volume*.
 
 **Pertanyaan 2: Selisih rata-rata skor review order tepat waktu vs terlambat**
-- Order tepat waktu rata-rata mendapat skor **4,29**, order terlambat **2,57**, selisihnya **1,73 poin**. Sebanyak 8,0% order terlambat.
-- Rincian pendukung: skor turun menjadi 3,76 pada keterlambatan 1-3 hari (turun 0,53), lalu anjlok ke **2,32 pada keterlambatan 4-7 hari (turun 1,45 poin, penurunan terbesar)**, dan 1,73 pada lebih dari 7 hari.
-- Porsi pelanggan tidak puas naik dari 9,2% (tepat waktu) menjadi 78,4% pada keterlambatan lebih dari 7 hari.
-- **Keputusan:** ketepatan pengiriman layak menjadi prioritas perbaikan, dengan target awal keterlambatan **maksimal 3 hari** dari estimasi.
+- Order tepat waktu rata-rata mendapat skor 4,29, sedangkan order terlambat 2,57, sehingga selisihnya 1,73 poin. Sebanyak 8,0% order terlambat dari estimasi.
+- Skor rata-rata turun dari 4,29 (tepat waktu) menjadi 3,76 (terlambat 1-3 hari, turun 0,53), kemudian anjlok menjadi 2,32 pada keterlambatan 4-7 hari (turun 1,45 poin, penurunan terbesar), dan 1,73 pada keterlambatan lebih dari 7 hari.
+- Porsi pelanggan tidak puas (skor 1-2) naik dari 9,2% (tepat waktu) ke 19,1% (1-3 hari), 61,3% (4-7 hari), dan 78,4% (lebih dari 7 hari). Pada kelompok lebih dari 7 hari, 68,8% review memberi bintang 1.
+- ketepatan pengiriman layak menjadi prioritas perbaikan karena order terlambat mendapat skor 1,73 poin lebih rendah. Batasi keterlambatan maksimal 3 hari dari estimasi.
         """
     )
     st.subheader("Rekomendasi")
     st.markdown(
         """
-1. **Siapkan kapasitas logistik dan stok sebelum November** (mulai Oktober): gudang, kurir mitra, dan estimasi pengiriman yang realistis.
-2. **Prioritaskan promosi pada klaster Bintang dan Penggerak volume.** Jaga kualitas seller dan stok pada klaster *Bintang*, dan fokus promosi massal serta efisiensi logistik pada klaster *Penggerak volume*.
-3. **Tetapkan batas toleransi keterlambatan 3 hari dan bangun peringatan dini.** Hubungi pelanggan secara proaktif (notifikasi, voucher) untuk order yang diperkirakan terlambat lebih dari 3 hari.
-4. **Lanjutkan analisis ke level seller dan wilayah** untuk menemukan sumber utama keterlambatan.
+1. Siapkan kapasitas logistik dan stok sebelum November (mulai Oktober): gudang, kurir mitra, dan estimasi pengiriman yang realistis.
+2. Prioritaskan promosi pada klaster Bintang dan Penggerak volume. Jaga kualitas seller dan stok pada klaster *Bintang*, dan fokus promosi massal serta efisiensi logistik pada klaster *Penggerak volume*.
+3. Tetapkan batas toleransi keterlambatan 3 hari dan bangun peringatan dini.** Hubungi pelanggan secara proaktif (notifikasi, voucher) untuk order yang diperkirakan terlambat lebih dari 3 hari.
+4. Lanjutkan analisis ke level seller dan wilayah untuk menemukan sumber utama keterlambatan.
         """
     )
